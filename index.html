@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swift Mail — Gestor de Correo Moderno para Android</title>
+  <meta name="description" content="Swift Mail es un cliente de correo electrónico rápido, privado y seguro para Android con soporte para Gmail, Office 365, Exchange, IMAP y POP3." />
+  <meta name="theme-color" content="#0B193D" />
+  <style>
+    :root {
+      --bg: #070E24;
+      --bg-grad-1: rgba(37, 99, 235, 0.24);
+      --bg-grad-2: rgba(56, 189, 248, 0.16);
+      --surface: rgba(18, 29, 61, 0.72);
+      --surface-strong: rgba(24, 39, 80, 0.88);
+      --border: rgba(148, 197, 255, 0.18);
+      --text: #F1F5FF;
+      --muted: #A9B8D8;
+      --accent: #38BDF8;
+      --accent-2: #3B82F6;
+      --badge-bg: rgba(56, 189, 248, 0.14);
+      --shadow: 0 24px 60px rgba(3, 8, 24, 0.55);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #F3F7FF;
+        --bg-grad-1: rgba(37, 99, 235, 0.12);
+        --bg-grad-2: rgba(14, 165, 233, 0.10);
+        --surface: rgba(255, 255, 255, 0.86);
+        --surface-strong: #FFFFFF;
+        --border: rgba(30, 64, 175, 0.12);
+        --text: #0F172A;
+        --muted: #475569;
+        --accent: #0284C7;
+        --accent-2: #1D4ED8;
+        --badge-bg: rgba(2, 132, 199, 0.10);
+        --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(900px 520px at 15% -10%, var(--bg-grad-1), transparent 60%),
+        radial-gradient(800px 460px at 90% 10%, var(--bg-grad-2), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      margin-bottom: 36px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.15rem; color: var(--text); }
+    .brand:hover { text-decoration: none; }
+    .brand svg { width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; }
+    nav { display: flex; align-items: center; gap: 18px; font-size: 0.95rem; font-weight: 600; }
+    nav a { color: var(--muted); }
+    nav a:hover, nav a.active { color: var(--text); }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 46px 34px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .hero-icon {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 20px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(37, 99, 235, 0.35);
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.6vw, 3rem);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+    .hero p {
+      max-width: 660px;
+      margin: 0 auto 26px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; opacity: 0.95; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563EB, #0EA5E9);
+      color: #FFFFFF;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.35);
+    }
+    .btn-secondary {
+      background: var(--surface-strong);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .card h2 {
+      font-size: 1.12rem;
+      font-weight: 750;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    .section-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 30px 28px;
+      margin-bottom: 28px;
+    }
+    .section-box h2 { font-size: 1.38rem; margin-bottom: 12px; }
+    .section-box p { color: var(--muted); margin-bottom: 12px; }
+    .section-box ul { padding-left: 20px; color: var(--muted); display: grid; gap: 8px; }
+    .section-box strong { color: var(--text); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    footer .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; }
+
+    @media (max-width: 600px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .hero { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="./index.html">
+        <svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="bgGradNav" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0B193D"/>
+              <stop offset="55%" stop-color="#143A8A"/>
+              <stop offset="100%" stop-color="#1E6BF1"/>
+            </linearGradient>
+            <linearGradient id="chevGradNav" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7DF9FF"/>
+              <stop offset="100%" stop-color="#00D2FF"/>
+            </linearGradient>
+          </defs>
+          <rect width="108" height="108" rx="24" fill="url(#bgGradNav)"/>
+          <path d="M22 33 L82 33 C85 33 87 35 87 38 L87 72 C87 75 85 77 82 77 L22 77 C19 77 17 75 17 72 L17 38 C17 35 19 33 22 33 Z" fill="#FFFFFF"/>
+          <path d="M18 36 L52 59 L86 36" fill="none" stroke="#143A8A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M63 45 L75 55 L63 65 M74 45 L86 55 L74 65" fill="none" stroke="url(#chevGradNav)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Swift Mail</span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a class="active" href="./index.html">Inicio</a>
+        <a href="#permisos">Uso de Google API</a>
+        <a href="./privacidad.html">Política de Privacidad</a>
+        <a href="mailto:jamliver@gmail.com">Contacto</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-icon">
+          <svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logotipo de Swift Mail">
+            <defs>
+              <linearGradient id="bgGradHero" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0B193D"/>
+                <stop offset="55%" stop-color="#143A8A"/>
+                <stop offset="100%" stop-color="#1E6BF1"/>
+              </linearGradient>
+              <linearGradient id="chevGradHero" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7DF9FF"/>
+                <stop offset="100%" stop-color="#00D2FF"/>
+              </linearGradient>
+            </defs>
+            <rect width="108" height="108" fill="url(#bgGradHero)"/>
+            <path d="M22 33 L82 33 C85 33 87 35 87 38 L87 72 C87 75 85 77 82 77 L22 77 C19 77 17 75 17 72 L17 38 C17 35 19 33 22 33 Z" fill="#FFFFFF"/>
+            <path d="M18 36 L52 59 L86 36" fill="none" stroke="#143A8A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M63 45 L75 55 L63 65 M74 45 L86 55 L74 65" fill="none" stroke="url(#chevGradHero)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="pill">Cliente de correo Android · Material 3 Expressive</span>
+        <h1>Todo tu correo, ultrarrápido y cifrado en tu dispositivo</h1>
+        <p>
+          <strong>Swift Mail</strong> es una aplicación nativa de correo electrónico para Android diseñada para gestionar cuentas de
+          <strong>Gmail, Office 365, Exchange, IMAP y POP3</strong> desde una bandeja unificada, sin servidores intermediarios y con
+          cifrado local AES-256-GCM.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="./privacidad.html">Leer Política de Privacidad</a>
+          <a class="btn btn-secondary" href="#permisos">Cómo usamos tu cuenta Google</a>
+        </div>
+      </section>
+
+      <section class="grid" aria-label="Características principales">
+        <article class="card">
+          <h2>Bandeja unificada y multicuenta</h2>
+          <p>Gestiona todas tus cuentas Gmail, Office 365, Exchange, IMAP y POP3 con carpetas independientes, búsqueda rápida, envío programado y reglas automáticas.</p>
+        </article>
+        <article class="card">
+          <h2>Privacidad y cifrado real</h2>
+          <p>Tus contraseñas, tokens OAuth y correos cacheados se cifran localmente con <strong>AES-256-GCM</strong> en Android Keystore. Swift Mail no dispone de servidores propios.</p>
+        </article>
+        <article class="card">
+          <h2>Antispam y bajas en 1 clic</h2>
+          <p>Motor antispam local inspirado en reglas de Apache SpamAssassin, detección automática de boletines y bajas rápidas de suscripciones no deseadas.</p>
+        </article>
+        <article class="card">
+          <h2>Respaldo cifrado opcional</h2>
+          <p>Si vinculas tu cuenta de Google, tus ajustes, firmas y cuentas se guardan cifrados de extremo a extremo (<strong>PBKDF2-HMAC-SHA256 + AES-256-GCM</strong>) en tu propio espacio privado de Google.</p>
+        </article>
+      </section>
+
+      <section class="section-box" id="permisos">
+        <h2>Por qué Swift Mail solicita acceso a tu Cuenta de Google</h2>
+        <p>
+          Swift Mail se conecta directamente desde tu teléfono Android a los servidores oficiales de Google mediante OAuth 2.0.
+          Solo solicitamos los permisos estrictamente necesarios para que la aplicación funcione:
+        </p>
+        <ul>
+          <li><strong>Correo electrónico de Gmail:</strong> permite leer, sincronizar, enviar, responder, reenviar, programar, organizar en carpetas y eliminar tus correos electrónicos directamente desde Swift Mail.</li>
+          <li><strong>Carpeta privada de datos de aplicación en Google Drive (<code>drive.appdata</code>):</strong> se utiliza exclusivamente para guardar y restaurar una copia de seguridad cifrada de tu configuración de Swift Mail (cuentas, firmas, filtros y reglas) si cambias de dispositivo o reinstalas la app. Swift Mail <strong>no puede ver ni acceder</strong> a tus demás archivos de Google Drive.</li>
+          <li><strong>Información básica del perfil (nombre y dirección de correo):</strong> se utiliza únicamente para identificar la cuenta conectada dentro de la interfaz de la app.</li>
+        </ul>
+        <p style="margin-top: 14px;">
+          El uso y la transferencia de la información recibida de las API de Google por parte de Swift Mail cumple estrictamente con la
+          <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">
+            Política de Datos de Usuario de los Servicios API de Google
+          </a>, incluidos los requisitos de <strong>Uso Limitado (Limited Use)</strong>.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="links">
+        <a href="./index.html">Inicio</a>
+        <a href="./privacidad.html">Política de Privacidad</a>
+        <a href="mailto:jamliver@gmail.com">Soporte: jamliver@gmail.com</a>
+      </div>
+      <p>&copy; 2026 Swift Mail · Aplicación de correo electrónico para Android (<code>com.expressivemail.app</code>)</p>
+    </footer>
+  </div>
+</body>
+</html>
